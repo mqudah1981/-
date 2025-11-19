@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي لوسيل - البحث عن الكنز</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a5276 0%, #154360 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* تصميم للشاشات الكبيرة (لابتوب) */
+        @media (min-width: 1024px) {
+            .container {
+                padding: 30px;
+                margin: 20px;
+            }
+        }
+
+        /* تصميم للتابلت */
+        @media (max-width: 1023px) and (min-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 15px;
+            }
+        }
+
+        /* تصميم للموبايل */
+        @media (max-width: 767px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+                border-radius: 15px;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: #1a5276;
+            font-size: clamp(1.8em, 4vw, 2.8em);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(45deg, #1a5276, #154360);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .current-number-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .treasure-kid {
+            width: clamp(50px, 10vw, 80px);
+            height: clamp(50px, 10vw, 80px);
+            background: linear-gradient(135deg, #d4ac0d, #b7950b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5em, 3vw, 2.5em);
+            animation: bounce 2s infinite;
+            box-shadow: 0 4px 10px rgba(212, 172, 13, 0.3);
+            flex-shrink: 0;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .current-number {
+            background: linear-gradient(135deg, #1a5276, #154360);
+            color: white;
+            padding: clamp(12px, 3vw, 20px) clamp(20px, 5vw, 40px);
+            border-radius: 50px;
+            font-size: clamp(1.2em, 3vw, 2em);
+            display: inline-block;
+            box-shadow: 0 6px 20px rgba(26, 82, 118, 0.4);
+            border: 3px solid #d4ac0d;
+            font-weight: bold;
+            min-width: min(200px, 60vw);
+            text-align: center;
+            margin: 5px;
+        }
+
+        .operation-history {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 12px 0;
+            border-right: 3px solid #1a5276;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .operation-history h4 {
+            color: #1a5276;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: clamp(1em, 2.5vw, 1.2em);
+        }
+
+        .history-item {
+            display: inline-block;
+            background: white;
+            padding: 4px 10px;
+            margin: 2px;
+            border-radius: 15px;
+            font-size: clamp(0.8em, 2vw, 0.9em);
+            border: 2px solid #1a5276;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .board-container {
+            position: relative;
+            margin: 15px 0;
+            padding: 15px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="40" fill="%231a5276" opacity="0.1"/></svg>');
+            border-radius: 15px;
+            border: 4px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 3px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 12px;
+            border-radius: 12px;
+            position: relative;
+            z-index: 2;
+            border: 2px solid #1a5276;
+        }
+
+        /* تحجيم اللوحة حسب الشاشة */
+        @media (min-width: 1024px) {
+            .board {
+                gap: 4px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .board {
+                gap: 2px;
+                padding: 8px;
+            }
+        }
+
+        .number {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #1a5276;
+            border-radius: 6px;
+            font-size: clamp(0.7em, 2vw, 1.2em);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 20px;
+        }
+
+        @media (max-width: 767px) {
+            .number {
+                border-width: 1px;
+                border-radius: 4px;
+            }
+        }
+
+        .number:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .number.current {
+            background: linear-gradient(135deg, #d4ac0d, #b7950b) !important;
+            color: white;
+            border-color: #9c7a0a;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(212, 172, 13, 0.6);
+            animation: pulse 2s infinite;
+            z-index: 2;
+        }
+
+        .number.result {
+            background: linear-gradient(135deg, #27ae60, #2ecc71) !important;
+            color: white;
+            border-color: #229954;
+            transform: scale(1.04);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.6);
+            z-index: 1;
+        }
+
+        .number.result.new {
+            animation: resultPulse 1.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1.08); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1.08); }
+        }
+
+        @keyframes resultPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1.04); }
+        }
+
+        .teacher-section {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .teacher-credit {
+            background: linear-gradient(135deg, #1a5276, #154360);
+            color: white;
+            padding: clamp(10px, 2.5vw, 15px) clamp(15px, 4vw, 30px);
+            border-radius: 20px;
+            font-size: clamp(0.9em, 2.5vw, 1.2em);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(26, 82, 118, 0.4);
+            border: 2px solid #d4ac0d;
+            text-align: center;
+            animation: slideIn 1s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        /* تحجيم الأزرار حسب الشاشة */
+        @media (min-width: 1024px) {
+            .controls {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .controls {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        .btn {
+            padding: clamp(15px, 3vw, 25px);
+            border: none;
+            border-radius: 15px;
+            font-size: clamp(1em, 2.5vw, 1.4em);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 50px;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-set {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+        }
+
+        .btn-subtract {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 15px;
+            border-right: 4px solid #1a5276;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        @media (max-width: 767px) {
+            .instructions {
+                padding: 15px;
+                margin-top: 15px;
+            }
+        }
+
+        .instructions h3 {
+            color: #1a5276;
+            margin-bottom: 12px;
+            font-size: clamp(1.2em, 3vw, 1.5em);
+            font-weight: bold;
+        }
+
+        .instructions ol {
+            padding-right: 20px;
+            color: #2c3e50;
+            font-size: clamp(0.9em, 2vw, 1.1em);
+            line-height: 1.6;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: "💰";
+            position: absolute;
+            right: -22px;
+            font-size: 0.9em;
+        }
+
+        .lusail-logo {
+            position: absolute;
+            width: clamp(60px, 12vw, 100px);
+            height: clamp(60px, 12vw, 100px);
+            z-index: 3;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            border: 2px solid #d4ac0d;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1a5276;
+            font-size: clamp(0.7em, 1.8vw, 0.9em);
+            text-align: center;
+            padding: 4px;
+        }
+
+        /* إخفاء الشعارات في الشاشات الصغيرة */
+        @media (max-width: 767px) {
+            .lusail-logo {
+                display: none;
+            }
+        }
+
+        .logo-top-left {
+            top: -15px;
+            left: -15px;
+        }
+
+        .logo-top-right {
+            top: -15px;
+            right: -15px;
+        }
+
+        .logo-bottom-left {
+            bottom: -15px;
+            left: -15px;
+        }
+
+        .logo-bottom-right {
+            bottom: -15px;
+            right: -15px;
+        }
+
+        .input-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 82, 118, 0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .dialog-content {
+            background: white;
+            padding: clamp(20px, 5vw, 40px);
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            max-width: min(450px, 90vw);
+            width: 100%;
+            border: 4px solid #d4ac0d;
+            position: relative;
+        }
+
+        .dialog-content h3 {
+            color: #1a5276;
+            margin-bottom: 20px;
+            font-size: clamp(1.3em, 4vw, 1.8em);
+            font-weight: bold;
+        }
+
+        .number-input {
+            width: 100%;
+            padding: clamp(15px, 3vw, 20px);
+            font-size: clamp(1.2em, 3vw, 1.5em);
+            border: 3px solid #1a5276;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .number-input:focus {
+            border-color: #d4ac0d;
+            background: white;
+            box-shadow: 0 0 15px rgba(212, 172, 13, 0.3);
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .dialog-btn {
+            padding: clamp(12px, 3vw, 15px) clamp(25px, 5vw, 35px);
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1em, 2.5vw, 1.2em);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            min-width: 100px;
+        }
+
+        .btn-ok {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .dialog-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .treasure-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 C70,10 90,25 90,50 C90,75 70,90 50,90 C30,90 10,75 10,50 C10,25 30,10 50,10 Z" fill="none" stroke="%231a5276" stroke-width="2"/><circle cx="30" cy="30" r="2" fill="%231a5276"/><circle cx="70" cy="30" r="2" fill="%231a5276"/><circle cx="30" cy="70" r="2" fill="%231a5276"/><circle cx="70" cy="70" r="2" fill="%231a5276"/></svg>');
+            pointer-events: none;
+            border-radius: 15px;
+        }
+
+        /* تحسينات للشاشات العمودية الصغيرة */
+        @media (max-height: 600px) and (orientation: portrait) {
+            .operation-history {
+                max-height: 80px;
+            }
+            
+            .board-container {
+                margin: 10px 0;
+                padding: 10px;
+            }
+            
+            .instructions {
+                margin-top: 15px;
+                padding: 15px;
+            }
+        }
+
+        /* تحسينات للشاشات الأفقية */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                margin-bottom: 15px;
+            }
+            
+            .operation-history {
+                max-height: 60px;
+            }
+            
+            .board-container {
+                margin: 10px 0;
+                padding: 10px;
+            }
+            
+            .teacher-section {
+                margin: 10px 0;
+            }
+            
+            .controls {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شعارات لوسيل في الزوايا -->
+        <div class="lusail-logo logo-top-left">تحدي<br>لوسيل</div>
+        <div class="lusail-logo logo-top-right">البحث<br>عن الكنز</div>
+        <div class="lusail-logo logo-bottom-left">لوسيل<br>2024</div>
+        <div class="lusail-logo logo-bottom-right">كنز<br>المعرفة</div>
+
+        <div class="header">
+            <h1>💰 تحدي لوسيل - البحث عن الكنز 💰</h1>
+            <div class="current-number-container">
+                <div class="treasure-kid">🧭</div>
+                <div class="current-number" id="currentNumber">الموقع الحالي: 1</div>
+                <div class="treasure-kid">💎</div>
+            </div>
+        </div>
+
+        <!-- سجل العمليات -->
+        <div class="operation-history" id="operationHistory">
+            <h4>🗺️ سجل الرحلة</h4>
+            <div id="historyItems"></div>
+        </div>
+
+        <div class="board-container">
+            <div class="treasure-border"></div>
+            <div class="board" id="numberBoard">
+                <!-- سيتم ملء الأرقام بالجافاسكريبت -->
+            </div>
+        </div>
+
+        <!-- اسم المعلمة -->
+        <div class="teacher-section">
+            <div class="teacher-credit">إعداد المعلمة: تسنيم هاني</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-set" onclick="showInputDialog('number')">🎯 تحديد الموقع</button>
+            <button class="btn btn-add" onclick="showInputDialog('add')">➕ أضيف</button>
+            <button class="btn btn-subtract" onclick="showInputDialog('subtract')">➖ أطرح</button>
+            <button class="btn btn-clear" onclick="clearHistory()">🗑️ مسح السجل</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 كيفية اللعب:</h3>
+            <ol>
+                <li>اضغط على <strong>"تحديد الموقع"</strong> لاختيار نقطة البداية</li>
+                <li>اضغط على <strong>"أضيف"</strong> ثم أدخل العدد الذي تريد إضافته</li>
+                <li>اضغط على <strong>"أطرح"</strong> ثم أدخل العدد الذي تريد طرحه</li>
+                <li>يمكنك أيضًا النقر مباشرة على أي موقع في الخريطة</li>
+                <li>اضغط <strong>Enter</strong> لتنفيذ الأمر بعد كتابة الرقم</li>
+                <li>سيتم <strong>تلوين جميع المواقع</strong> التي زرتها باللون الأخضر</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- مربع حوار إدخال الرقم -->
+    <div class="input-dialog" id="inputDialog">
+        <div class="dialog-content">
+            <h3 id="dialogTitle">🔢 أدخل الرقم</h3>
+            <input type="number" class="number-input" id="numberInput" min="1" max="100" value="1">
+            <div class="dialog-buttons">
+                <button class="dialog-btn btn-ok" onclick="executeAction()">تنفيذ ✅</button>
+                <button class="dialog-btn btn-cancel" onclick="hideInputDialog()">إلغاء ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // حالة البرنامج
+        let currentNumber = 1;
+        let currentAction = '';
+        let operationHistory = [];
+        let resultNumbers = new Set();
+
+        // عناصر DOM
+        const numberBoard = document.getElementById('numberBoard');
+        const currentNumberElement = document.getElementById('currentNumber');
+        const inputDialog = document.getElementById('inputDialog');
+        const numberInput = document.getElementById('numberInput');
+        const dialogTitle = document.getElementById('dialogTitle');
+        const historyItems = document.getElementById('historyItems');
+
+        // إنشاء لوحة المئة
+        function createNumberBoard() {
+            numberBoard.innerHTML = '';
+            for (let i = 1; i <= 100; i++) {
+                const numberElement = document.createElement('div');
+                numberElement.className = 'number';
+                numberElement.textContent = i;
+                numberElement.addEventListener('click', () => setCurrentNumber(i));
+                
+                // تلوين الصفوف بشكل متبادل
+                if (Math.floor((i - 1) / 10) % 2 === 0) {
+                    numberElement.style.background = i % 2 === 0 ? '#f8f9fa' : '#e9ecef';
+                } else {
+                    numberElement.style.background = i % 2 === 1 ? '#f8f9fa' : '#e9ecef';
+                }
+                
+                numberBoard.appendChild(numberElement);
+            }
+            updateBoard();
+        }
+
+        // تحديث اللوحة
+        function updateBoard() {
+            const numbers = document.querySelectorAll('.number');
+            numbers.forEach((num, index) => {
+                const numberValue = index + 1;
+                num.classList.remove('current', 'result', 'new');
+                
+                if (numberValue === currentNumber) {
+                    num.classList.add('current');
+                }
+                
+                if (resultNumbers.has(numberValue)) {
+                    num.classList.add('result');
+                }
+            });
+            currentNumberElement.textContent = `الموقع الحالي: ${currentNumber}`;
+        }
+
+        // إضافة عملية إلى السجل
+        function addToHistory(operation, steps, oldNumber, newNumber) {
+            let operationText = '';
+            
+            switch(operation) {
+                case 'set':
+                    operationText = `تحديد الموقع: ${newNumber}`;
+                    break;
+                case 'add':
+                    operationText = `${oldNumber} + ${steps} = ${newNumber}`;
+                    break;
+                case 'subtract':
+                    operationText = `${oldNumber} - ${steps} = ${newNumber}`;
+                    break;
+            }
+            
+            operationHistory.push({
+                operation: operation,
+                text: operationText,
+                number: newNumber
+            });
+            
+            resultNumbers.add(newNumber);
+            updateHistoryDisplay();
+            highlightNewResult(newNumber);
+        }
+
+        // إبراز النتيجة الجديدة
+        function highlightNewResult(number) {
+            const numbers = document.querySelectorAll('.number');
+            numbers.forEach((num, index) => {
+                if (index + 1 === number) {
+                    num.classList.add('new');
+                    setTimeout(() => {
+                        num.classList.remove('new');
+                    }, 1500);
+                }
+            });
+        }
+
+        // تحديث عرض سجل العمليات
+        function updateHistoryDisplay() {
+            historyItems.innerHTML = '';
+            const recentHistory = operationHistory.slice(-5);
+            
+            recentHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = item.text;
+                historyItems.appendChild(historyItem);
+            });
+        }
+
+        // مسح السجل
+        function clearHistory() {
+            operationHistory = [];
+            resultNumbers.clear();
+            updateHistoryDisplay();
+            updateBoard();
+        }
+
+        // عرض مربع الإدخال
+        function showInputDialog(action) {
+            currentAction = action;
+            
+            switch(action) {
+                case 'number':
+                    dialogTitle.textContent = '🎯 أدخل الموقع الجديد';
+                    numberInput.value = currentNumber;
+                    numberInput.max = 100;
+                    numberInput.min = 1;
+                    break;
+                case 'add':
+                    dialogTitle.textContent = '➕ أدخل العدد الذي تريد إضافته';
+                    numberInput.value = 5;
+                    numberInput.max = 100;
+                    numberInput.min = 1;
+                    break;
+                case 'subtract':
+                    dialogTitle.textContent = '➖ أدخل العدد الذي تريد طرحه';
+                    numberInput.value = 7;
+                    numberInput.max = 100;
+                    numberInput.min = 1;
+                    break;
+            }
+            
+            inputDialog.style.display = 'flex';
+            numberInput.focus();
+            numberInput.select();
+        }
+
+        // إخفاء مربع الإدخال
+        function hideInputDialog() {
+            inputDialog.style.display = 'none';
+            currentAction = '';
+        }
+
+        // تنفيذ الإجراء
+        function executeAction() {
+            const value = parseInt(numberInput.value);
+            
+            if (isNaN(value) || value < numberInput.min || value > numberInput.max) {
+                alert(`الرجاء إدخال رقم بين ${numberInput.min} و ${numberInput.max}`);
+                return;
+            }
+
+            const oldNumber = currentNumber;
+
+            switch(currentAction) {
+                case 'number':
+                    setCurrentNumber(value);
+                    addToHistory('set', 0, oldNumber, value);
+                    break;
+                case 'add':
+                    moveForward(value);
+                    addToHistory('add', value, oldNumber, currentNumber);
+                    break;
+                case 'subtract':
+                    moveBackward(value);
+                    addToHistory('subtract', value, oldNumber, currentNumber);
+                    break;
+            }
+            
+            hideInputDialog();
+        }
+
+        // تعيين الرقم الحالي
+        function setCurrentNumber(number) {
+            currentNumber = number;
+            updateBoard();
+            showCelebration();
+        }
+
+        // التحرك للأمام (إضافة)
+        function moveForward(steps) {
+            const oldNumber = currentNumber;
+            currentNumber += steps;
+            if (currentNumber > 100) {
+                currentNumber = 100;
+                showMessage('🎉 لقد وجدت الكنز في نهاية الخريطة!');
+            }
+            updateBoard();
+            showMoveAnimation('add', oldNumber);
+        }
+
+        // الرجوع للخلف (طرح)
+        function moveBackward(steps) {
+            const oldNumber = currentNumber;
+            currentNumber -= steps;
+            if (currentNumber < 1) {
+                currentNumber = 1;
+                showMessage('🎉 لقد عدت إلى بداية الخريطة!');
+            }
+            updateBoard();
+            showMoveAnimation('subtract', oldNumber);
+        }
+
+        // عرض رسالة
+        function showMessage(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(135deg, #1a5276, #154360);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 12px;
+                font-size: clamp(1em, 3vw, 1.3em);
+                font-weight: bold;
+                z-index: 2000;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+                border: 2px solid #d4ac0d;
+                text-align: center;
+                max-width: 90vw;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 2000);
+        }
+
+        // تأثير الحركة
+        function showMoveAnimation(direction, oldNumber) {
+            const oldElement = document.querySelectorAll('.number')[oldNumber - 1];
+            const currentElement = document.querySelector('.number.current');
+            
+            if (oldElement && currentElement) {
+                oldElement.style.transition = 'all 0.5s ease';
+                currentElement.style.transition = 'all 0.5s ease';
+                
+                setTimeout(() => {
+                    oldElement.style.transition = '';
+                    currentElement.style.transition = '';
+                }, 500);
+            }
+        }
+
+        // تأثير الاحتفال
+        function showCelebration() {
+            const currentElement = document.querySelector('.number.current');
+            if (currentElement) {
+                currentElement.style.transform = 'scale(1.15) rotate(5deg)';
+                setTimeout(() => {
+                    currentElement.style.transform = 'scale(1.08) rotate(0deg)';
+                }, 300);
+            }
+        }
+
+        // أحداث لوحة المفاتيح
+        document.addEventListener('keydown', (e) => {
+            if (inputDialog.style.display === 'flex') {
+                if (e.key === 'Enter') {
+                    executeAction();
+                } else if (e.key === 'Escape') {
+                    hideInputDialog();
+                }
+            } else {
+                if (e.key === 'ArrowRight' || e.key === '+') {
+                    showInputDialog('add');
+                } else if (e.key === 'ArrowLeft' || e.key === '-') {
+                    showInputDialog('subtract');
+                } else if (e.key === ' ' || e.key === 's') {
+                    showInputDialog('number');
+                } else if (e.key === 'c') {
+                    clearHistory();
+                }
+            }
+        });
+
+        // النقر خارج مربع الحوار لإغلاقه
+        inputDialog.addEventListener('click', (e) => {
+            if (e.target === inputDialog) {
+                hideInputDialog();
+            }
+        });
+
+        // بدء التشغيل
+        createNumberBoard();
+
+        // رسالة ترحيب
+        console.log('💰 تحدي لوسيل - البحث عن الكنز جاهز للاستخدام!');
+    </script>
+</body>
+</html>
